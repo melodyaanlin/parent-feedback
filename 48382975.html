@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>泡芙 · 学习反馈</title>
+<style>
+
+:root{--teal:#0f766e;--teal-d:#115e59;--teal-l:#e6f4f1;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f9f8;--card:#fff;--amber:#b45309;--amber-bg:#fef3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--teal);font-weight:700;text-transform:uppercase}
+h1{font-size:25px;margin:8px 0 6px;font-weight:700;line-height:1.35}
+.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+[hidden]{display:none!important}
+
+.wrap{max-width:720px;margin:0 auto;padding:36px 20px 64px}
+header{margin-bottom:20px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px 8px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;margin:0;transition:.15s}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.tab .n{opacity:.7;font-weight:500;margin-left:3px}
+.filters{display:flex;gap:10px;margin-bottom:20px}
+.filters .fl{flex:1}
+.filters .fl.hide{display:none}
+.filters span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px;font-weight:600;letter-spacing:.02em}
+select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-size:14px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5L6 8l3-3.5' fill='none' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:var(--teal)}
+.report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px;box-shadow:0 4px 18px rgba(15,118,110,.05)}
+.rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:7px;letter-spacing:.02em}
+.badge.assessment{background:var(--amber-bg);color:var(--amber)}
+.badge.lesson{background:var(--teal-l);color:var(--teal-d)}
+.rmeta{font-size:12.5px;color:var(--muted)}
+.rtitle{font-size:16px;font-weight:600;margin:2px 0 10px}
+.rbody{white-space:pre-wrap;font-size:14.5px;line-height:1.95;color:#374151}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;line-height:1.8}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 28px 30px;box-shadow:0 10px 40px rgba(15,118,110,.07);text-align:center}
+.box h1{font-size:23px;margin:10px 0 8px}
+.box .sub{margin-bottom:24px}
+.gate input[type=tel]{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:13px;font-size:20px;letter-spacing:.35em;text-align:center;outline:none;background:#fbfdfc;color:var(--ink);font-family:inherit}
+.gate input[type=tel]:focus{border-color:var(--teal);background:#fff}
+.gate button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:13px;background:var(--teal);color:#fff;font-size:15.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.gate button:hover{background:var(--teal-d)}
+.err{color:#b91c1c;font-size:13px;margin:12px 0 0}
+@media(max-width:520px){.wrap{padding:26px 14px 48px}.report{padding:20px 18px}h1{font-size:22px}.filters{flex-direction:column;gap:8px}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="box">
+    <div class="eyebrow">Learning Feedback</div>
+    <h1>泡芙 的学习反馈</h1>
+    <p class="sub">请输入老师发给你的口令</p>
+    <input id="code" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="····">
+    <button id="enter" type="button">进入</button>
+    <p class="err" id="err" hidden>口令不对，请再确认一下老师发给你的数字。</p>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div class="eyebrow">Learning Feedback</div>
+    <h1>泡芙 的学习反馈</h1>
+    <p class="sub">这里记录了 泡芙 的测评与课堂反馈，可按课次或时间查看。</p>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-type="all" type="button">全部<span class="n"></span></button>
+    <button class="tab" data-type="assessment" type="button">测评反馈<span class="n"></span></button>
+    <button class="tab" data-type="lesson" type="button">课后反馈<span class="n"></span></button>
+  </div>
+
+  <div class="filters">
+    <div class="fl" id="lessonWrap">
+      <span>课次</span>
+      <select id="lessonSel"><option value="all">全部课次</option></select>
+    </div>
+    <div class="fl">
+      <span>时间</span>
+      <select id="monthSel"><option value="all">全部时间</option></select>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">不积跬步，无以至千里<br><span id="updated"></span></p>
+</div>
+
+<script>
+var DATA = {"reports": [{"type": "assessment", "title": "入学测评反馈", "date": "2026-12-06", "lessonNo": null, "text": "这次和泡芙一起完成了入学测评，整体感觉她基础不错，学起来很顺：\n\n10 以内的加减法已经有了不错的基础，大部分能自己算出来，后面我们会继续巩固，让正确率更稳一些；\n对“10”的概念（number bonds 十的组成）理解得比较清楚；\n对简单的图形规律感知很好，能顺利接上图形的排列；\n对算式有了初步认识，开始把数字和算式联系起来。\n\n接下来的课程里，我们有个阶段性小目标：\n\n把加减法的含义再讲透一些——先理解“为什么这样算”，再落到算式上，慢慢减少小错误；\n在她适应的节奏里，通过实物和数字的对应，逐步往 20 以内的加减法走。\n\n泡芙的状态很好，跟着课程节奏走，进步会很自然。"}]};
+var CODE_HASH = "7c7b87dc";
+var SLUG = "48382975";
+var $ = function(s){return document.querySelector(s)};
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function h(s){var x=5381;for(var i=0;i<s.length;i++){x=((x<<5)+x+s.charCodeAt(i))>>>0}return ('0000000'+x.toString(16)).slice(-8)}
+function fmtDate(s){ if(!s) return ''; var p=String(s).split('-'); if(p.length<3) return s; return p[0]+'年'+parseInt(p[1],10)+'月'+parseInt(p[2],10)+'日'; }
+function monthKey(s){ return (s||'').slice(0,7); }
+function monthLabel(k){ var p=k.split('-'); return p.length<2?k:p[0]+'年'+parseInt(p[1],10)+'月'; }
+
+var state = {type:'all', lesson:'all', month:'all'};
+var reps = (DATA.reports||[]).slice();
+
+function counts(){
+  var a=0,l=0;
+  reps.forEach(function(r){ if(r.type==='assessment') a++; else if(r.type==='lesson') l++; });
+  return {all:reps.length, assessment:a, lesson:l};
+}
+function buildFilters(){
+  var cs = counts();
+  document.querySelectorAll('#tabs .tab').forEach(function(b){
+    var t=b.getAttribute('data-type');
+    b.querySelector('.n').textContent = '(' + (t==='all'?cs.all:(t==='assessment'?cs.assessment:cs.lesson)) + ')';
+  });
+  var lessons = {};
+  reps.forEach(function(r){ if(typeof r.lessonNo==='number') lessons[r.lessonNo]=1; });
+  var ls = Object.keys(lessons).map(Number).sort(function(a,b){return a-b});
+  var lsel='<option value="all">全部课次</option>';
+  ls.forEach(function(n){ lsel += '<option value="'+n+'">第 '+n+' 次课</option>'; });
+  $('#lessonSel').innerHTML = lsel;
+
+  var months = {};
+  reps.forEach(function(r){ if(r.date) months[monthKey(r.date)]=1; });
+  var ms = Object.keys(months).sort().reverse();
+  var msel='<option value="all">全部时间</option>';
+  ms.forEach(function(k){ msel += '<option value="'+k+'">'+monthLabel(k)+'</option>'; });
+  $('#monthSel').innerHTML = msel;
+}
+function render(){
+  var list = reps.filter(function(r){
+    if(state.type!=='all' && r.type!==state.type) return false;
+    if(state.lesson!=='all' && String(r.lessonNo)!==state.lesson) return false;
+    if(state.month!=='all' && monthKey(r.date)!==state.month) return false;
+    return true;
+  }).sort(function(a,b){
+    var d=(b.date||'').localeCompare(a.date||'');
+    if(d!==0) return d;
+    return (b.lessonNo||0)-(a.lessonNo||0);
+  });
+  var cs = counts();
+  $('#lessonWrap').classList.toggle('hide', state.type==='assessment');
+  if(!list.length){
+    var msg = (state.type==='lesson' && cs.lesson===0)
+      ? '课后反馈会随着上课陆续更新，敬请期待。'
+      : '这个条件下还没有反馈，换个筛选看看。';
+    $('#list').innerHTML='<div class="empty">'+msg+'</div>'; return;
+  }
+  $('#list').innerHTML = list.map(function(r){
+    var isA = r.type==='assessment';
+    var badge = isA ? '<span class="badge assessment">测评反馈</span>' : '<span class="badge lesson">课后反馈</span>';
+    var meta = isA
+      ? ('测评时间 ' + esc(fmtDate(r.date)))
+      : ('上课时间 ' + esc(fmtDate(r.date)) + (typeof r.lessonNo==='number' ? ' · 第 '+r.lessonNo+' 次课' : ''));
+    return '<div class="report"><div class="rhead">'+badge+'<span class="rmeta">'+meta+'</span></div>'
+         + '<div class="rtitle">'+esc(r.title||'学习反馈')+'</div>'
+         + '<div class="rbody">'+esc(r.text||'')+'</div></div>';
+  }).join('');
+  var dates = reps.map(function(r){return r.date||''}).filter(Boolean).sort();
+  if(dates.length) $('#updated').textContent = '最新更新：' + fmtDate(dates[dates.length-1]);
+}
+
+document.querySelectorAll('#tabs .tab').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs .tab').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    state.type=b.getAttribute('data-type');
+    if(state.type==='assessment'){ state.lesson='all'; $('#lessonSel').value='all'; }
+    render();
+  };
+});
+$('#lessonSel').onchange=function(){ state.lesson=this.value; render(); };
+$('#monthSel').onchange=function(){ state.month=this.value; render(); };
+
+var booted=false;
+function boot(){ if(booted) return; booted=true; buildFilters(); render(); }
+
+function showApp(){
+  document.getElementById('gate').hidden = true;
+  document.getElementById('app').hidden = false;
+  boot();
+}
+function tryCode(){
+  var v=(document.getElementById('code').value||'').replace(/\s/g,'');
+  if(h(v)===CODE_HASH){
+    try{sessionStorage.setItem('pf_ok_'+SLUG,'1')}catch(_){}
+    showApp();
+  }else{
+    document.getElementById('err').hidden=false;
+    document.getElementById('code').value='';
+    document.getElementById('code').focus();
+  }
+}
+document.getElementById('enter').onclick=tryCode;
+document.getElementById('code').addEventListener('keydown',function(ev){if(ev.key==='Enter')tryCode()});
+
+var ok=false;
+try{ ok = sessionStorage.getItem('pf_ok_'+SLUG)==='1' }catch(_){}
+if(ok){ showApp(); } else { document.getElementById('code').focus(); }
+</script>
+</body>
+</html>

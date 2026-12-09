@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>学习反馈</title>
+<style>
+
+:root{--teal:#0f766e;--teal-d:#115e59;--teal-l:#e6f4f1;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f9f8;--card:#fff;--amber:#b45309;--amber-bg:#fef3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--teal);font-weight:700;text-transform:uppercase}
+h1{font-size:25px;margin:8px 0 6px;font-weight:700;line-height:1.35}
+.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+[hidden]{display:none!important}
+
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 28px 30px;box-shadow:0 10px 40px rgba(15,118,110,.07);text-align:center}
+.box h1{font-size:23px;margin:10px 0 8px}
+.box .sub{margin-bottom:24px}
+input[type=tel]{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:13px;font-size:20px;letter-spacing:.35em;text-align:center;outline:none;background:#fbfdfc;color:var(--ink);font-family:inherit}
+input[type=tel]:focus{border-color:var(--teal);background:#fff}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:13px;background:var(--teal);color:#fff;font-size:15.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+button:hover{background:var(--teal-d)}
+.err{color:#b91c1c;font-size:13px;margin:12px 0 0}
+.tip{color:var(--muted);font-size:12px;margin-top:26px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="gate">
+  <div class="box">
+    <div class="eyebrow">Learning Feedback</div>
+    <h1>学习反馈</h1>
+    <p class="sub">请输入老师发给你的口令</p>
+    <input id="code" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="····">
+    <button id="enter" type="button">进入</button>
+    <p class="err" id="err" hidden>口令不对，请再确认一下老师发给你的数字。</p>
+    <p class="tip">口令由老师单独告知<br>仅供本人查看</p>
+  </div>
+</div>
+<script>
+var ROUTES = {"7c7b87dc": "48382975", "7c7ca93e": "23360083"};
+function h(s){var x=5381;for(var i=0;i<s.length;i++){x=((x<<5)+x+s.charCodeAt(i))>>>0}return ('0000000'+x.toString(16)).slice(-8)}
+function go(){
+  var v=(document.getElementById('code').value||'').replace(/\s/g,'');
+  var slug=ROUTES[h(v)];
+  var e=document.getElementById('err');
+  if(slug){
+    try{sessionStorage.setItem('pf_ok_'+slug,'1')}catch(_){}
+    location.href=slug+'.html';
+  }else{
+    e.hidden=false;
+    document.getElementById('code').value='';
+    document.getElementById('code').focus();
+  }
+}
+document.getElementById('enter').onclick=go;
+document.getElementById('code').addEventListener('keydown',function(ev){if(ev.key==='Enter')go()});
+document.getElementById('code').focus();
+</script>
+</body>
+</html>
