@@ -38,6 +38,30 @@ select:focus{border-color:var(--teal)}
 .rmeta{font-size:12.5px;color:var(--muted)}
 .rtitle{font-size:16px;font-weight:600;margin:2px 0 10px}
 .rbody{white-space:pre-wrap;font-size:14.5px;line-height:1.95;color:#374151}
+/* 课后作业 */
+.hw{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.hw-h{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--teal-d);margin-bottom:8px}
+.hw-t{font-size:14px;line-height:1.85;color:#374151;white-space:pre-wrap}
+.hw-i{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.hw-i img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block}
+.prn{margin-left:auto;flex:0 0 auto;background:#fff;border:1px solid var(--line);color:var(--teal-d);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.prn:hover{border-color:var(--teal);background:var(--teal-l)}
+/* 打印：只输出当前这一节课，A4 干净版式 */
+@page{size:A4;margin:14mm}
+@media print{
+  body{background:#fff}
+  .tabs,.filters,.foot,.prn,.gate{display:none!important}
+  .wrap{max-width:none;padding:0;margin:0}
+  header{margin-bottom:14px}
+  .report{border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
+  body.printing #list .report{display:none}
+  body.printing #list .report.print-target{display:block}
+  .rbody{font-size:12.5pt;line-height:1.85}
+  header .sub{display:none!important}
+  .hw-i{page-break-inside:avoid;display:block}
+  .hw-i img{width:auto;height:auto;max-width:100%;max-height:170mm;margin:8px auto 0;page-break-inside:avoid}
+  .rtitle{font-size:14pt}
+}
 .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;line-height:1.8}
 .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
@@ -151,19 +175,52 @@ function render(){
       : '这个条件下还没有反馈，换个筛选看看。';
     $('#list').innerHTML='<div class="empty">'+msg+'</div>'; return;
   }
-  $('#list').innerHTML = list.map(function(r){
+  $('#list').innerHTML = list.map(function(r, idx){
     var isA = r.type==='assessment';
     var badge = isA ? '<span class="badge assessment">测评反馈</span>' : '<span class="badge lesson">课后反馈</span>';
     var meta = isA
       ? ('测评时间 ' + esc(fmtDate(r.date)))
       : ('上课时间 ' + esc(fmtDate(r.date)) + (typeof r.lessonNo==='number' ? ' · 第 '+r.lessonNo+' 次课' : ''));
-    return '<div class="report"><div class="rhead">'+badge+'<span class="rmeta">'+meta+'</span></div>'
-         + '<div class="rtitle">'+esc(r.title||'学习反馈')+'</div>'
-         + '<div class="rbody">'+esc(r.text||'')+'</div></div>';
+    var hw = r.homework || {};
+    var hwText = (hw.text || '').trim();
+    var hwImgs = Array.isArray(hw.images) ? hw.images.filter(function(im){ return im && im.file; }) : [];
+    var hwHtml = '';
+    if (!isA && (hwText || hwImgs.length)) {
+      hwHtml = '<div class="hw"><div class="hw-h">课后作业</div>'
+        + (hwText ? '<div class="hw-t">' + esc(hwText) + '</div>' : '')
+        + (hwImgs.length ? '<div class="hw-i">' + hwImgs.map(function(im){
+            // 不设 loading=lazy：打印时未进视口的图会不加载，导致纸上空白
+            return '<img src="assets/' + esc(im.file) + '" alt="作业图片" decoding="async">';
+          }).join('') + '</div>' : '')
+        + '</div>';
+    }
+    var prn = (!isA && (hwText || hwImgs.length))
+      ? '<button class="prn" type="button" data-print="' + idx + '">打印这节课</button>' : '';
+    return '<div class="report"><div class="rhead">' + badge + '<span class="rmeta">' + meta + '</span>' + prn + '</div>'
+         + '<div class="rtitle">' + esc(r.title || '学习反馈') + '</div>'
+         + '<div class="rbody">' + esc(r.text || '') + '</div>'
+         + hwHtml + '</div>';
   }).join('');
+  bindPrint();
   var dates = reps.map(function(r){return r.date||''}).filter(Boolean).sort();
   if(dates.length) $('#updated').textContent = '最新更新：' + fmtDate(dates[dates.length-1]);
 }
+
+function bindPrint(){
+  document.querySelectorAll('[data-print]').forEach(function(b){
+    b.onclick=function(){
+      var card=b.closest('.report'); if(!card) return;
+      document.querySelectorAll('#list .report.print-target').forEach(function(c){c.classList.remove('print-target')});
+      card.classList.add('print-target');
+      document.body.classList.add('printing');
+      window.print();
+    };
+  });
+}
+window.onafterprint=function(){
+  document.body.classList.remove('printing');
+  document.querySelectorAll('#list .report.print-target').forEach(function(c){c.classList.remove('print-target')});
+};
 
 document.querySelectorAll('#tabs .tab').forEach(function(b){
   b.onclick=function(){
