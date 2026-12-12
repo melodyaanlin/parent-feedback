@@ -39,28 +39,34 @@ select:focus{border-color:var(--teal)}
 .rtitle{font-size:16px;font-weight:600;margin:2px 0 10px}
 .rbody{white-space:pre-wrap;font-size:14.5px;line-height:1.95;color:#374151}
 /* 课后作业 */
-.hw{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
-.hw-h{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--teal-d);margin-bottom:8px}
-.hw-t{font-size:14px;line-height:1.85;color:#374151;white-space:pre-wrap}
+.hw{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.hw-h{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:17px;font-weight:800;letter-spacing:.02em;color:#0b5f58}
+.hw-h::before{content:"";flex:0 0 auto;width:4px;height:18px;border-radius:2px;background:var(--teal)}
+.hw-h .prn{margin-left:auto}
+.hw-t{font-size:14.5px;line-height:1.85;color:#374151;white-space:pre-wrap}
 .hw-i{margin-top:10px;display:flex;flex-direction:column;gap:10px}
 .hw-i img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block}
-.prn{margin-left:auto;flex:0 0 auto;background:#fff;border:1px solid var(--line);color:var(--teal-d);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.prn{flex:0 0 auto;background:#fff;border:1px solid var(--line);color:var(--teal-d);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
 .prn:hover{border-color:var(--teal);background:var(--teal-l)}
-/* 打印：只输出当前这一节课，A4 干净版式 */
+/* 打印：只输出课后作业，A4 干净版式 */
 @page{size:A4;margin:14mm}
 @media print{
   body{background:#fff}
   .tabs,.filters,.foot,.prn,.gate{display:none!important}
   .wrap{max-width:none;padding:0;margin:0}
-  header{margin-bottom:14px}
+  header{display:none!important}
   .report{border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
   body.printing #list .report{display:none}
   body.printing #list .report.print-target{display:block}
-  .rbody{font-size:12.5pt;line-height:1.85}
-  header .sub{display:none!important}
-  .hw-i{page-break-inside:avoid;display:block}
-  .hw-i img{width:auto;height:auto;max-width:100%;max-height:170mm;margin:8px auto 0;page-break-inside:avoid}
-  .rtitle{font-size:14pt}
+  body.printing #list .report.print-target>.rhead,
+  body.printing #list .report.print-target>.rtitle,
+  body.printing #list .report.print-target>.rbody{display:none!important}
+  body.printing #list .report.print-target .hw{margin:0;padding:0;border-top:0}
+  body.printing #list .report.print-target .hw-h{font-size:15pt;margin-bottom:12px}
+  body.printing #list .report.print-target .hw-h::before{height:18px;width:4px}
+  body.printing #list .report.print-target .hw-t{font-size:12.5pt;line-height:1.9}
+  .hw-i{display:block}
+  .hw-i img{width:auto;height:auto;max-width:100%;max-height:165mm;margin:8px auto 0;page-break-inside:avoid;break-inside:avoid}
 }
 .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;line-height:1.8}
@@ -186,7 +192,8 @@ function render(){
     var hwImgs = Array.isArray(hw.images) ? hw.images.filter(function(im){ return im && im.file; }) : [];
     var hwHtml = '';
     if (!isA && (hwText || hwImgs.length)) {
-      hwHtml = '<div class="hw"><div class="hw-h">课后作业</div>'
+      hwHtml = '<div class="hw"><div class="hw-h"><span>课后作业</span>'
+        + '<button class="prn" type="button" data-print="' + idx + '">打印作业</button></div>'
         + (hwText ? '<div class="hw-t">' + esc(hwText) + '</div>' : '')
         + (hwImgs.length ? '<div class="hw-i">' + hwImgs.map(function(im){
             // 不设 loading=lazy：打印时未进视口的图会不加载，导致纸上空白
@@ -194,9 +201,7 @@ function render(){
           }).join('') + '</div>' : '')
         + '</div>';
     }
-    var prn = (!isA && (hwText || hwImgs.length))
-      ? '<button class="prn" type="button" data-print="' + idx + '">打印这节课</button>' : '';
-    return '<div class="report"><div class="rhead">' + badge + '<span class="rmeta">' + meta + '</span>' + prn + '</div>'
+    return '<div class="report"><div class="rhead">' + badge + '<span class="rmeta">' + meta + '</span></div>'
          + '<div class="rtitle">' + esc(r.title || '学习反馈') + '</div>'
          + '<div class="rbody">' + esc(r.text || '') + '</div>'
          + hwHtml + '</div>';
