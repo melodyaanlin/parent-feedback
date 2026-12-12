@@ -32,16 +32,15 @@ select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:1
 select:focus{border-color:var(--teal)}
 .report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px;box-shadow:0 4px 18px rgba(15,118,110,.05)}
 .rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:7px;letter-spacing:.02em}
+.badge{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:7px;letter-spacing:.02em}
 .badge.assessment{background:var(--amber-bg);color:var(--amber)}
 .badge.lesson{background:var(--teal-l);color:var(--teal-d)}
 .rmeta{font-size:12.5px;color:var(--muted)}
 .rtitle{font-size:16px;font-weight:600;margin:2px 0 10px}
 .rbody{white-space:pre-wrap;font-size:14.5px;line-height:1.95;color:#374151}
-/* 课后作业 */
+/* 课后作业：与「课后反馈」同一级标签 */
 .hw{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
-.hw-h{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:17px;font-weight:800;letter-spacing:.02em;color:#0b5f58}
-.hw-h::before{content:"";flex:0 0 auto;width:4px;height:18px;border-radius:2px;background:var(--teal)}
+.hw-h{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .hw-h .prn{margin-left:auto}
 .hw-t{font-size:14.5px;line-height:1.85;color:#374151;white-space:pre-wrap}
 .hw-i{margin-top:10px;display:flex;flex-direction:column;gap:10px}
@@ -62,8 +61,8 @@ select:focus{border-color:var(--teal)}
   body.printing #list .report.print-target>.rtitle,
   body.printing #list .report.print-target>.rbody{display:none!important}
   body.printing #list .report.print-target .hw{margin:0;padding:0;border-top:0}
-  body.printing #list .report.print-target .hw-h{font-size:15pt;margin-bottom:12px}
-  body.printing #list .report.print-target .hw-h::before{height:18px;width:4px}
+  body.printing #list .report.print-target .hw-h{margin-bottom:10px}
+  body.printing #list .report.print-target .hw-h .badge{font-size:13pt;padding:4px 11px}
   body.printing #list .report.print-target .hw-t{font-size:12.5pt;line-height:1.9}
   .hw-i{display:block}
   .hw-i img{width:auto;height:auto;max-width:100%;max-height:165mm;margin:8px auto 0;page-break-inside:avoid;break-inside:avoid}
@@ -192,7 +191,7 @@ function render(){
     var hwImgs = Array.isArray(hw.images) ? hw.images.filter(function(im){ return im && im.file; }) : [];
     var hwHtml = '';
     if (!isA && (hwText || hwImgs.length)) {
-      hwHtml = '<div class="hw"><div class="hw-h"><span>课后作业</span>'
+      hwHtml = '<div class="hw"><div class="hw-h"><span class="badge lesson">课后作业</span>'
         + '<button class="prn" type="button" data-print="' + idx + '">打印作业</button></div>'
         + (hwText ? '<div class="hw-t">' + esc(hwText) + '</div>' : '')
         + (hwImgs.length ? '<div class="hw-i">' + hwImgs.map(function(im){
