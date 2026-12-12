@@ -44,14 +44,20 @@ select:focus{border-color:var(--teal)}
 .hw-h .prn{margin-left:auto}
 .hw-t{font-size:14.5px;line-height:1.85;color:#374151;white-space:pre-wrap}
 .hw-i{margin-top:10px;display:flex;flex-direction:column;gap:10px}
-.hw-i img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block}
+.hw-i img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;cursor:zoom-in}
+/* 点图放大：全屏浮层，背景点击关闭 */
+.zoom{position:fixed;inset:0;z-index:120;display:none;background:rgba(14,22,20,.94);padding:14px;overflow:auto;-webkit-overflow-scrolling:touch}
+.zoom.on{display:block}
+.zoom img{display:block;margin:0 auto;width:auto;max-width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-out}
+.zoom .zx{position:fixed;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#22302c;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zoom .zh{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:rgba(255,255,255,.72);font-size:12px;pointer-events:none}
 .prn{flex:0 0 auto;background:#fff;border:1px solid var(--line);color:var(--teal-d);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
 .prn:hover{border-color:var(--teal);background:var(--teal-l)}
 /* 打印：只输出课后作业，A4 干净版式 */
 @page{size:A4;margin:14mm}
 @media print{
   body{background:#fff}
-  .tabs,.filters,.foot,.prn,.gate{display:none!important}
+  .tabs,.filters,.foot,.prn,.gate,.zoom{display:none!important}
   .wrap{max-width:none;padding:0;margin:0}
   header{display:none!important}
   .report{border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
@@ -120,6 +126,12 @@ select:focus{border-color:var(--teal)}
 
   <div id="list"></div>
   <p class="foot">不积跬步，无以至千里<br><span id="updated"></span></p>
+</div>
+
+<div class="zoom" id="zoom">
+  <button class="zx" id="zoomX" type="button" aria-label="关闭">×</button>
+  <img id="zoomImg" alt="作业图片">
+  <div class="zh">点图片或空白处关闭</div>
 </div>
 
 <script>
@@ -196,7 +208,7 @@ function render(){
         + (hwText ? '<div class="hw-t">' + esc(hwText) + '</div>' : '')
         + (hwImgs.length ? '<div class="hw-i">' + hwImgs.map(function(im){
             // 不设 loading=lazy：打印时未进视口的图会不加载，导致纸上空白
-            return '<img src="assets/' + esc(im.file) + '" alt="作业图片" decoding="async">';
+            return '<img class="hw-img" src="assets/' + esc(im.file) + '" data-full="assets/' + esc(im.file) + '" alt="作业图片（点开可放大）" decoding="async" title="点开可放大">';
           }).join('') + '</div>' : '')
         + '</div>';
     }
@@ -206,8 +218,33 @@ function render(){
          + hwHtml + '</div>';
   }).join('');
   bindPrint();
+  bindZoom();
   var dates = reps.map(function(r){return r.date||''}).filter(Boolean).sort();
   if(dates.length) $('#updated').textContent = '最新更新：' + fmtDate(dates[dates.length-1]);
+}
+
+function bindZoom(){
+  var z = $('#zoom'), zi = $('#zoomImg');
+  if(!z || !zi) return;
+  document.querySelectorAll('.hw-img').forEach(function(im){
+    im.onclick = function(){
+      zi.src = im.getAttribute('data-full') || im.src;
+      z.classList.add('on');
+      document.body.style.overflow = 'hidden';
+      z.scrollTop = 0;
+    };
+  });
+  if(!window.__zoomWired){
+    window.__zoomWired = 1;
+    var close = function(){
+      z.classList.remove('on');
+      zi.removeAttribute('src');
+      document.body.style.overflow = '';
+    };
+    z.onclick = function(e){ if(e.target === z || e.target === zi) close(); };
+    var bx = $('#zoomX'); if(bx) bx.onclick = close;
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  }
 }
 
 function bindPrint(){
